@@ -7,7 +7,7 @@ const EMPTY = { name: '', url: '', description: '', audience: '', tone: 'Friendl
 export default function Campaign({ products, product, productId, setProductId, reload, go }) {
   const [form, setForm] = useState(EMPTY);
   const [editing, setEditing] = useState(false);
-  const [count, setCount] = useState(3);
+  const [count, setCount] = useState(1);
   const [run, setRun] = useState(null);
   const [err, setErr] = useState('');
   const timer = useRef();
@@ -53,24 +53,27 @@ export default function Campaign({ products, product, productId, setProductId, r
       <p className="muted">Describe your product once. The agent reads your site, plans a strategy, writes platform-specific posts and reviews them. You approve before anything is published.</p>
 
       {products.length > 0 && !showForm && productId && (
-        <div className="card">
-          <div className="row">
-            <select value={productId} onChange={(e) => { setProductId(e.target.value); setRun(null); }}>
+        <div className="card product-card">
+          <div className="row between">
+            <select className="product-select" value={productId} onChange={(e) => { setProductId(e.target.value); setRun(null); }}>
               {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
-            <button className="ghost" onClick={() => { setEditing(true); setForm({ ...EMPTY, ...product }); }}>Edit</button>
-            <button className="ghost" onClick={() => { setEditing(false); setForm(EMPTY); setProductId(''); }}>+ New product</button>
-            <button className="ghost danger" onClick={remove}>Delete</button>
+            <div className="row">
+              <button className="ghost" onClick={() => { setEditing(true); setForm({ ...EMPTY, ...product }); }}>Edit</button>
+              <button className="ghost" onClick={() => { setEditing(false); setForm(EMPTY); setProductId(''); }}>+ New product</button>
+              <button className="ghost danger" onClick={remove}>Delete</button>
+            </div>
           </div>
           {product && (
             <>
-              <p className="small muted" style={{ marginTop: 12 }}>{product.description}</p>
-              <div className="row" style={{ marginTop: 12 }}>
+              <p className="prod-desc">{product.description}</p>
+              {product.url && <a className="prod-link" href={product.url} target="_blank" rel="noreferrer">{product.url}</a>}
+              <div className="plat-row">{product.platforms.map((p) => <span key={p} className={`plat ${p}`}>{p}</span>)}</div>
+              <div className="gen-row">
                 <label className="inline">Posts per platform
                   <input type="number" min="1" max="10" value={count} onChange={(e) => setCount(e.target.value)} style={{ width: 70 }} />
                 </label>
-                <span className="muted small">on {product.platforms.join(', ')}</span>
-                <button className="primary" disabled={run?.status === 'running'} onClick={generate}>
+                <button className="primary gen-btn" disabled={run?.status === 'running'} onClick={generate}>
                   {run?.status === 'running' ? 'Agent working…' : 'Generate posts'}
                 </button>
               </div>
@@ -91,9 +94,9 @@ export default function Campaign({ products, product, productId, setProductId, r
           <label>Language<input value={form.language} onChange={set('language')} /></label>
           <div className="wide">
             <div className="lbl">Platforms</div>
-            <div className="row">
+            <div className="plat-picks">
               {PLATFORMS.map(([k, l]) => (
-                <label key={k} className="check"><input type="checkbox" checked={form.platforms.includes(k)} onChange={() => togglePlat(k)} />{l}</label>
+                <button type="button" key={k} className={`plat-pick ${k} ${form.platforms.includes(k) ? 'on' : ''}`} onClick={() => togglePlat(k)}>{l}</button>
               ))}
             </div>
           </div>
@@ -112,7 +115,7 @@ export default function Campaign({ products, product, productId, setProductId, r
           <ol className="steps">
             {run.steps.map((s, i) => (
               <li key={i} className={s.status}>
-                <b>{s.name}</b> <span className="muted">via {s.provider}</span>
+                <b>{s.name}</b> <span className="step-prov">{s.provider}</span>
                 <span className="muted small"> · {s.status}{s.ms ? ` · ${(s.ms / 1000).toFixed(1)}s` : ''}</span>
                 {s.detail && <div className="small muted">{s.detail}</div>}
               </li>

@@ -7,6 +7,7 @@ const toLocalInput = (iso) => (iso ? new Date(new Date(iso).getTime() - new Date
 export default function Posts({ products, productId, setProductId }) {
   const [posts, setPosts] = useState([]);
   const [err, setErr] = useState('');
+  const [composing, setComposing] = useState(false);
 
   const load = useCallback(() => api.get(`/api/posts${productId ? `?productId=${productId}` : ''}`).then(setPosts).catch((e) => setErr(e.message)), [productId]);
   useEffect(() => { load(); }, [load]);
@@ -17,17 +18,70 @@ export default function Posts({ products, productId, setProductId }) {
     <div className="stack">
       <div className="row between">
         <h1>Posts</h1>
-        <select value={productId} onChange={(e) => setProductId(e.target.value)}>
-          <option value="">All products</option>
-          {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
+        <div className="row">
+          <select value={productId} onChange={(e) => setProductId(e.target.value)}>
+            <option value="">All products</option>
+            {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+          <button className="primary" onClick={() => setComposing((c) => !c)}>{composing ? 'Close' : '+ New post'}</button>
+        </div>
       </div>
       {err && <div className="alert" onClick={() => setErr('')}>{err}</div>}
-      {posts.length === 0 && <p className="muted">No posts yet. Generate some from the Campaign tab.</p>}
+      {composing && (
+        <NewPostCard
+          productId={productId}
+          onError={setErr}
+          onCreated={(p) => { setPosts((a) => [p, ...a]); setComposing(false); }}
+        />
+      )}
+      {posts.length === 0 && !composing && <p className="muted">No posts yet. Generate some from the Campaign tab.</p>}
       <div className="posts">
         {posts.map((p) => <PostCard key={p.id} post={p} onChange={replace} onRemove={() => setPosts((a) => a.filter((x) => x.id !== p.id))} onError={setErr} />)}
       </div>
     </div>
+  );
+}
+
+function NewPostCard({ productId, onError, onCreated }) {
+  const [platform, setPlatform] = useState('linkedin');
+  const [text, setText] = useState('');
+  const [tags, setTags] = useState('');
+  const [img, setImg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const over = text.length > LIMITS[platform];
+
+  async function create() {
+    setBusy(true); onError('');
+    try {
+      const post = await api.post('/api/posts', {
+        platform, text, productId: productId || null, imageUrl: img,
+        hashtags: tags.split(/\s+/).filter(Boolean),
+      });
+      onCreated(post);
+    } catch (e) { onError(e.message); setBusy(false); }
+  }
+
+  return (
+    <article className="card post compose">
+      <header className="row between">
+        <div className="row">
+          <span className="muted small">New post for</span>
+          <div className="seg">
+            {Object.keys(LIMITS).map((p) => (
+              <button key={p} type="button" className={platform === p ? 'on' : ''} onClick={() => setPlatform(p)}>{p}</button>
+            ))}
+          </div>
+        </div>
+        <span className={over ? 'small alert-text' : 'muted small'}>{text.length}/{LIMITS[platform]}</span>
+      </header>
+      <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder={platform === 'gmail' ? 'Subject: your subject line&#10;&#10;Write the post…' : 'Write the post…'} autoFocus />
+      <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="#hashtags separated by spaces" />
+      <input value={img} onChange={(e) => setImg(e.target.value)} placeholder={platform === 'instagram' ? 'Public image URL (required for Instagram)' : 'Public image URL (optional)'} />
+      <footer className="row">
+        <button className="primary" disabled={busy || !text.trim() || over || (platform === 'instagram' && !img)} onClick={create}>{busy ? 'Creating…' : 'Create draft'}</button>
+        <span className="muted small">Saved as a draft — approve it like any generated post.</span>
+      </footer>
+    </article>
   );
 }
 

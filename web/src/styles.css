@@ -8,13 +8,21 @@
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --bg: #0b0e1d; --card: #151935; --ink: #e9ebf8; --muted: #9298bd; --line: #272c50;
     --accent: #818cf8; --accent2: #c084fc; --accent-ink: #0b0e1d;
     --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
     --side: #090b17; --side-ink: #aab0d8;
     --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .35);
   }
+}
+/* Manual theme override (sidebar toggle sets html[data-theme]) */
+:root[data-theme='dark'] {
+  --bg: #0b0e1d; --card: #151935; --ink: #e9ebf8; --muted: #9298bd; --line: #272c50;
+  --accent: #818cf8; --accent2: #c084fc; --accent-ink: #0b0e1d;
+  --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+  --side: #090b17; --side-ink: #aab0d8;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .35);
 }
 * { box-sizing: border-box; }
 body {
@@ -157,3 +165,109 @@ button.danger:hover:not(:disabled) { border-color: var(--bad); background: color
   nav { flex-direction: row; flex-wrap: wrap; } .side-foot { margin: 0; border: 0; padding: 0; }
   .grid, .grid2, .grid3 { grid-template-columns: 1fr; }
 }
+
+/* Theme toggle button in the sidebar footer */
+.theme-btn { text-align: left; }
+.theme-btn svg { flex-shrink: 0; }
+
+/* New-post composer card */
+.compose { border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.compose textarea { min-height: 130px; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.seg button {
+  border: 0; background: transparent; color: var(--muted); padding: 4px 11px;
+  border-radius: 8px; font-size: 11.5px; font-weight: 650; text-transform: capitalize;
+}
+.seg button:hover:not(.on) { color: var(--ink); }
+.seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.alert-text { color: var(--bad); font-weight: 600; }
+
+/* Settings page */
+.dot-stat { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--line); margin-right: 7px; }
+.model-status { display: flex; align-items: center; }
+.model-status.ok { color: var(--ok); }
+.model-status.ok .dot-stat { background: var(--ok); box-shadow: 0 0 7px color-mix(in srgb, var(--ok) 65%, transparent); }
+.model-row { transition: background .15s; }
+.model-row:hover { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.stages { border-top: 0; padding-top: 4px; }
+.stages label { grid-template-rows: auto; }
+
+.acct-grid { display: grid; gap: 14px; }
+.acct {
+  border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+  display: grid; gap: 10px;
+  background: color-mix(in srgb, var(--bg) 42%, transparent);
+  transition: border-color .15s, box-shadow .15s;
+}
+.acct:hover { border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); }
+.acct-head { display: flex; align-items: center; gap: 10px; }
+.acct-head b { font-size: 14.5px; }
+.conn {
+  margin-left: auto; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ok);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 99px;
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+}
+.conn::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 6px color-mix(in srgb, var(--ok) 70%, transparent); }
+.acct-actions { align-items: center; }
+
+.savebar {
+  position: sticky; bottom: 14px; z-index: 5;
+  display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+  padding: 10px 16px; border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+
+/* Campaign page */
+.product-card { overflow: hidden; }
+.product-select { max-width: 260px; font-weight: 600; }
+.prod-desc { margin: 12px 0 0; font-size: 14px; color: var(--muted); max-width: 70ch; }
+.prod-link {
+  display: inline-block; margin-top: 6px; font-size: 13px; color: var(--accent);
+  text-decoration: none; word-break: break-all;
+}
+.prod-link:hover { text-decoration: underline; }
+.plat-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.gen-row {
+  display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap;
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+}
+.gen-row label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.gen-btn {
+  margin-left: auto; font-size: 14px; font-weight: 650; padding: 9px 22px;
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.gen-btn:hover:not(:disabled) { box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* Platform pick pills in the product form */
+.plat-picks { display: flex; gap: 8px; flex-wrap: wrap; }
+.plat-pick {
+  padding: 7px 16px; border-radius: 99px; font-size: 13px; font-weight: 600;
+  border: 1.5px solid var(--line); background: transparent; color: var(--muted);
+  transition: all .15s; cursor: pointer;
+}
+.plat-pick:hover:not(.on) { border-color: var(--muted); color: var(--ink); }
+.plat-pick.on { color: #fff; border-color: transparent; }
+.plat-pick.on.facebook { background: #1877f2; box-shadow: 0 3px 12px color-mix(in srgb, #1877f2 45%, transparent); }
+.plat-pick.on.instagram { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); box-shadow: 0 3px 12px color-mix(in srgb, #dc2743 40%, transparent); }
+.plat-pick.on.linkedin { background: #0a66c2; box-shadow: 0 3px 12px color-mix(in srgb, #0a66c2 45%, transparent); }
+.plat-pick.on.gmail { background: #d93025; box-shadow: 0 3px 12px color-mix(in srgb, #d93025 45%, transparent); }
+
+/* Agent run — provider badge */
+.step-prov {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .03em; padding: 2px 8px;
+  border-radius: 6px; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* Connection/status chips — off state + result text */
+.conn.off {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+}
+.conn.off::before { background: var(--muted); box-shadow: none; }
+.ok-text { color: var(--ok); font-weight: 600; }
+.acct-head { min-height: 22px; }

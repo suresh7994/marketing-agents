@@ -120,6 +120,18 @@ app.get('/api/posts/:id', wrap((req, res) => {
   if (!post) throw new Error('Post not found');
   res.json(post);
 }));
+app.post('/api/posts', wrap((req, res) => {
+  const { platform, text, productId, hashtags, imageUrl, cta } = req.body || {};
+  if (!['facebook', 'instagram', 'linkedin', 'gmail'].includes(platform)) throw new Error('Pick a platform');
+  if (!text?.trim()) throw new Error('Post text is required');
+  res.json(posts.add({
+    productId: productId || null, platform, text: text.trim(),
+    hashtags: (hashtags || []).filter(Boolean), imageUrl: imageUrl || '',
+    imagePrompt: '', cta: cta || '', notes: '', status: 'draft', score: null,
+    day: null, scheduledAt: null, publishedAt: null, platformPostId: null,
+    mediaUrl: null, mediaType: null, mediaError: null, error: null, dryRun: false,
+  }));
+}));
 app.use('/api/media', express.static(mediaDir));
 
 // ---- media generation (async; UI polls the post until mediaUrl/mediaError lands)

@@ -36,26 +36,40 @@ export default function Settings({ settings, providers, reload }) {
     <div className="stack">
       <div className="row between">
         <h1>Accounts &amp; Models</h1>
-        <div className="row">{saved && <span className="pill live">Saved</span>}<button className="primary" onClick={save}>Save settings</button></div>
+        {/* <div className="row">{saved && <span className="pill live">Saved</span>}<button className="primary" onClick={save}>Save settings</button></div> */}
       </div>
 
       <section className="card">
         <h2>AI models</h2>
         <p className="muted small">Keys are stored on this machine only and shown masked. You can also set them in server/.env.</p>
-        {MODELS.map(([k, label]) => (
-          <div key={k} className="grid3">
-            <div><b>{label}</b><div className="small muted">{providers.find((p) => p.name === k)?.configured ? 'Key set' : 'No key'}</div></div>
-            <input type="password" autoComplete="off" placeholder="API key" value={s.models[k].apiKey} onChange={model(k, 'apiKey')} />
-            <input placeholder="Model name" value={s.models[k].model} onChange={model(k, 'model')} />
-            <div className="row"><button className="ghost" onClick={() => test(k, `/api/providers/${k}/test`)}>Test</button><span className="small muted">{msg[k]}</span></div>
-          </div>
-        ))}
+        <div className="acct-grid">
+          {MODELS.map(([k, label]) => {
+            const configured = providers.find((p) => p.name === k)?.configured;
+            const ok = msg[k]?.startsWith('OK');
+            return (
+              <div key={k} className="acct">
+                <div className="acct-head">
+                  <b>{label}</b>
+                  <span className={`conn ${configured ? '' : 'off'}`}>{configured ? 'key set' : 'no key'}</span>
+                </div>
+                <div className="grid2">
+                  <label>API key<input type="password" autoComplete="off" placeholder="Paste your key" value={s.models[k].apiKey} onChange={model(k, 'apiKey')} /></label>
+                  <label>Model<input placeholder="Model name" value={s.models[k].model} onChange={model(k, 'model')} /></label>
+                </div>
+                <div className="row acct-actions">
+                  <button className="ghost" onClick={() => test(k, `/api/providers/${k}/test`)}>Test connection</button>
+                  {msg[k] && <span className={`small ${ok ? 'ok-text' : 'alert-text'}`}>{msg[k]}</span>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       <section className="card">
         <h2>Which model does which job?</h2>
         <p className="muted small">Mix and match, e.g. a fast model drafts and a stronger one reviews. If a model fails, the agent automatically falls back to another configured one. Choose Mock to try the app with no keys.</p>
-        <div className="row wrap">
+        <div className="grid3 stages">
           {STAGES.map(([k, label]) => (
             <label key={k}>{label}
               <select value={s.pipeline[k]} onChange={stage(k)}>
@@ -86,26 +100,39 @@ export default function Settings({ settings, providers, reload }) {
           <input type="checkbox" checked={s.social.dryRun} onChange={(e) => setS({ ...s, social: { ...s.social, dryRun: e.target.checked } })} />
           Dry run (simulate publishing, nothing is posted). Turn off only when you are ready to go live.
         </label>
-        {SOCIAL.map(([k, label, fields]) => (
-          <div key={k} className="social">
-            <b>{label}</b>
-            <div className="grid2">
-              {fields.map(([f, fl]) => (
-                <label key={f}>{fl}<input type={/token|secret/i.test(f) ? 'password' : 'text'} autoComplete="off" value={s.social[k][f]} onChange={social(k, f)} /></label>
-              ))}
-            </div>
-            <div className="row"><button className="ghost" onClick={() => test(`s-${k}`, `/api/social/${k}/test`)}>Verify connection</button><span className="small muted">{msg[`s-${k}`]}</span></div>
-            {OAUTH[k] && (
-              <div className="row">
-                <button className="ghost" onClick={async () => { await save(); window.location.href = `/api/auth/${OAUTH[k][0]}`; }}>{OAUTH[k][1]}</button>
-                <span className="small muted">
-                  {s.social[k].email || s.social[k].name ? `Connected as ${s.social[k].name || s.social[k].email}` : 'Save client ID + secret, then sign in.'}
-                </span>
+        <div className="acct-grid">
+          {SOCIAL.map(([k, label, fields]) => {
+            const connected = s.social[k].email || s.social[k].name;
+            return (
+              <div key={k} className="acct">
+                <div className="acct-head">
+                  <span className={`plat ${k}`}>{k}</span>
+                  <b>{label}</b>
+                  {connected && <span className="conn">connected</span>}
+                </div>
+                <div className="grid2">
+                  {fields.map(([f, fl]) => (
+                    <label key={f}>{fl}<input type={/token|secret/i.test(f) ? 'password' : 'text'} autoComplete="off" value={s.social[k][f]} onChange={social(k, f)} /></label>
+                  ))}
+                </div>
+                <div className="row wrap acct-actions">
+                  <button className="ghost" onClick={() => test(`s-${k}`, `/api/social/${k}/test`)}>Verify connection</button>
+                  {OAUTH[k] && <button className="ghost" onClick={async () => { await save(); window.location.href = `/api/auth/${OAUTH[k][0]}`; }}>{OAUTH[k][1]}</button>}
+                  <span className="small muted">
+                    {msg[`s-${k}`] || (OAUTH[k] ? (connected ? `Connected as ${s.social[k].name || s.social[k].email}` : 'Save client ID + secret, then sign in.') : '')}
+                  </span>
+                </div>
               </div>
-            )}
-          </div>
-        ))}
+            );
+          })}
+        </div>
       </section>
+
+      <div className="savebar">
+        <span className="muted small">Keys stay on this machine.</span>
+        {saved && <span className="pill live">Saved</span>}
+        <button className="primary" onClick={save}>Save settings</button>
+      </div>
     </div>
   );
 }

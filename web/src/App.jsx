@@ -21,8 +21,20 @@ const Icon = ({ children }) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
 );
 
+const THEME_ICONS = {
+  light: <><circle cx="12" cy="12" r="4.5" /><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
+  dark: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />,
+  system: <><rect x="3.5" y="4.5" width="17" height="12" rx="2" /><path d="M8.5 20h7" /></>,
+};
+
 export default function App() {
   const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') || 'campaign');
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'system');
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme === 'system' ? '' : theme;
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+  const cycleTheme = () => setTheme((t) => (t === 'system' ? 'light' : t === 'light' ? 'dark' : 'system'));
   const [products, setProducts] = useState([]);
   const [productId, setProductId] = useState('');
   const [settings, setSettings] = useState(null);
@@ -48,6 +60,9 @@ export default function App() {
           ))}
         </nav>
         <div className="side-foot">
+          <button className="nav theme-btn" onClick={cycleTheme} title="Theme: system → light → dark">
+            <Icon>{THEME_ICONS[theme]}</Icon>{theme === 'system' ? 'Theme: Auto' : theme === 'light' ? 'Theme: Light' : 'Theme: Dark'}
+          </button>
           {settings?.social.dryRun
             ? <span className="pill warn">Dry run: nothing is posted</span>
             : <span className="pill live">Live publishing ON</span>}
